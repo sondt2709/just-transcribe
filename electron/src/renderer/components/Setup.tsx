@@ -12,6 +12,7 @@ interface SetupStatus {
   pythonEnvReady: boolean
   audioteeReady: boolean
   modelsDownloaded: boolean
+  asrModel: string
   ttsModelDownloaded: boolean
   asrProvider: string
   ready: boolean
@@ -156,10 +157,10 @@ export function Setup({ onComplete }: SetupProps): JSX.Element {
             active={currentStep === 3}
             done={modelReady}
           >
-            <CheckItem label="Qwen3-ASR 1.7B (~3.5 GB)" ok={status.modelsDownloaded} />
+            <CheckItem label={`ASR model: ${status.asrModel}`} ok={status.modelsDownloaded} />
             {!status.modelsDownloaded && (
               <div>
-                <CommandBlock command="hf download Qwen/Qwen3-ASR-1.7B" />
+                <CommandBlock command={`hf download ${status.asrModel}`} />
                 <p className="text-xs text-neutral-500 mt-1 pl-7">
                   Or place the model in ~/.cache/huggingface/hub/ by any method.
                 </p>

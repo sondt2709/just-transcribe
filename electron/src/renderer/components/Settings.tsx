@@ -1091,7 +1091,7 @@ export function Settings({ port, recording, onClose }: SettingsProps): JSX.Eleme
                 <div className="mt-2 space-y-2">
                   <UninstallItem label="Remove app" command="rm -rf /Applications/Just\ Transcribe.app" />
                   <UninstallItem label="Remove app data" command="rm -rf ~/.just-transcribe ~/Library/Application\ Support/just-transcribe" />
-                  <UninstallItem label="Remove ASR model (~3.5 GB)" command="rm -rf ~/.cache/huggingface/hub/models--Qwen--Qwen3-ASR-1.7B" />
+                  <UninstallItem label="Remove ASR model (~2.5 GB)" command="rm -rf ~/.cache/huggingface/hub/models--mlx-community--Qwen3-ASR-1.7B-8bit" />
                   <UninstallItem label="Remove voice model (~2 GB)" command="rm -rf ~/.cache/huggingface/hub/models--mlx-community--Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit" />
                   <UninstallItem label="Remove call microphone (sound stops ~2 s)" command="sudo rm -rf /Library/Audio/Plug-Ins/HAL/JustTranscribeMic.driver && sudo killall coreaudiod" />
                   <p className="text-xs text-neutral-600 mt-1">

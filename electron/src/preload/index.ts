@@ -20,6 +20,7 @@ export interface SetupStatus {
   pythonEnvReady: boolean
   audioteeReady: boolean
   modelsDownloaded: boolean
+  asrModel: string
   ttsModelDownloaded: boolean
   asrProvider: string
   ready: boolean

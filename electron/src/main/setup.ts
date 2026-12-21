@@ -63,6 +63,7 @@ export interface SetupStatus {
   pythonEnvReady: boolean
   audioteeReady: boolean
   modelsDownloaded: boolean
+  asrModel: string // local ASR model the backend will load (config `asr_model`)
   ttsModelDownloaded: boolean // optional Qwen3-TTS voice model; never affects `ready`
   asrProvider: string // "local" | "remote" | "" (not yet chosen)
   ready: boolean
@@ -77,12 +78,8 @@ function commandExists(cmd: string): boolean {
   }
 }
 
-function modelCached(modelId: string): boolean {
-  // HuggingFace cache stores models as models--org--name
-  const dirName = `models--${modelId.replace('/', '--')}`
-  const modelDir = path.join(HF_CACHE, dirName)
-  return fs.existsSync(modelDir)
-}
+// Must match DEFAULT_ASR_MODEL in python/src/just_transcribe/config.py
+export const DEFAULT_ASR_MODEL = 'mlx-community/Qwen3-ASR-1.7B-8bit'
 
 export const TTS_MODEL_ID = 'mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit'
 
@@ -106,6 +103,17 @@ function readAsrProvider(): string {
     return match ? match[1] : ''
   } catch {
     return ''
+  }
+}
+
+function readAsrModel(): string {
+  try {
+    if (!fs.existsSync(CONFIG_FILE)) return DEFAULT_ASR_MODEL
+    const content = fs.readFileSync(CONFIG_FILE, 'utf-8')
+    const match = content.match(/^\s*asr_model\s*=\s*"([^"]*)"/m)
+    return match?.[1]?.trim() || DEFAULT_ASR_MODEL
+  } catch {
+    return DEFAULT_ASR_MODEL
   }
 }
 
@@ -201,7 +209,8 @@ export function checkSetupStatus(): SetupStatus {
   const appDirExists = fs.existsSync(APP_DIR)
   const pythonEnvReady = fs.existsSync(path.join(PYTHON_DIR, '.venv'))
   const audioteeReady = fs.existsSync(path.join(BIN_DIR, 'audiotee'))
-  const modelsDownloaded = modelCached('Qwen/Qwen3-ASR-1.7B')
+  const asrModel = readAsrModel()
+  const modelsDownloaded = modelWeightsCached(asrModel)
   const ttsModelDownloaded = modelWeightsCached(TTS_MODEL_ID)
   const asrProvider = readAsrProvider()
 
@@ -224,6 +233,7 @@ export function checkSetupStatus(): SetupStatus {
     pythonEnvReady,
     audioteeReady,
     modelsDownloaded,
+    asrModel,
     ttsModelDownloaded,
     asrProvider,
     ready
